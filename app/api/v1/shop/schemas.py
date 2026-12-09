@@ -1,5 +1,6 @@
+from datetime import datetime
 from decimal import Decimal
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -9,8 +10,6 @@ Category = Literal["Electrónica", "Accesorios", "Audio", "Muebles", "Componente
 class Base(BaseModel):
     pass
 
-from datetime import datetime
-
 
 class ProductOut(Base):
     id: int
@@ -18,10 +17,19 @@ class ProductOut(Base):
     description: str
     price: float
     category: str
+    is_active: bool
+    created_at: datetime
 
-    model_config = ConfigDict(from_attributes=True)
+class ModifiedProduct(Base):
+    name: str = Field(..., min_length=3, max_length=100, examples=["Mouse Logitech G203"])
+    description: str = Field(..., min_length=10, max_length=300, examples=["Mouse gamer RGB con 8000 DPI"])
+    price: Decimal = Field(..., gt=0, le=999999.99, max_digits=8, decimal_places=2, examples=[29.90])
+    category: Category = Field(..., examples=["Accesorios"])
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
 
+    
 class CreateProduct(Base):
     name: str = Field(
         ...,
@@ -31,7 +39,7 @@ class CreateProduct(Base):
         examples=["Mi primer producto"]
     )
 
-    description: Optional[str] = Field(
+    description: str = Field(
         default="Contenido no disponible",
         min_length=10,
         max_length=300,
@@ -55,11 +63,13 @@ class CreateProduct(Base):
         examples=["Electrónica"]
     )
 
+    is_active: bool = True
+
+    # created_at NO va aquí: la fecha la pone el servidor en el router, no el cliente
+
     model_config = ConfigDict(
         str_strip_whitespace=True,  # "  Mouse  " -> "Mouse" (antes de contar la longitud)
         extra="forbid",             # si mandan un campo que no existe, da error 422
     )
 
-    is_active: bool = True
-    
-    create_at: datetime = datetime.now().isoformat(timespec="seconds")
+   
