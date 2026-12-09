@@ -35,6 +35,7 @@ class PatchProduct(Base):
     category: Optional[Category] = None
 
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    
 
 
     

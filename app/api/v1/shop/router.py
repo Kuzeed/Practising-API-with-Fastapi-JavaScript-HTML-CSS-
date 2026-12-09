@@ -2,11 +2,14 @@ from datetime import datetime
 from itertools import count
 from typing import Optional
 
-from fastapi import APIRouter, Query, Path, HTTPException, status
+from fastapi import APIRouter, Query, Path, HTTPException, status, Depends
 
 from .schemas import ProductOut, CreateProduct, ModifiedProduct, PatchProduct
 
 from .fake_data import fake_products
+
+from sqlalchemy.orm import Session
+from app.core.db import get_db
 
 router = APIRouter(prefix="/shop", tags=["shop"])
 
@@ -22,7 +25,7 @@ def list_products(query: Optional[str] = Query(
     min_length=3, max_length=50,
     #pattern = dato que debe aceptar o escritura
     
-    )):
+    ), db: Session = Depends(get_db)):
     if query:
         query = query.strip().lower()
         return [p for p in fake_products if query in p["name"].lower()]
@@ -79,10 +82,10 @@ def modified_product(item: ModifiedProduct, product_id: int = Path(...,
 
 
 @router.patch("/products/{product_id}", response_model=ProductOut)
-def patch_product(item: PatchProduct, product_id: int = Path(...,ge=1,)):
+def patch_product(item: PatchProduct, product_id: int = Path(..., ge=1)):
     for product in fake_products:
         if product["id"] == product_id:
-            changes = item.model_dump(exclude_unset=True)
+            changes = item.model_dump(exclude_unset=True, exclude_none=True)
             if "price" in changes:
                 changes["price"] = float(changes["price"])
             product.update(changes)

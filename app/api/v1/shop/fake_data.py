@@ -132,3 +132,8 @@ fake_products = [
         "created_at": "2026-08-14T09:50:00",
     },
 ]
+
+
+
+for product in fake_products:
+    pass
