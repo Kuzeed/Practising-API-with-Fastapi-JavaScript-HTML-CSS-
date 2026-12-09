@@ -4,7 +4,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Query, Path, HTTPException, status
 
-from .schemas import ProductOut, CreateProduct, ModifiedProduct
+from .schemas import ProductOut, CreateProduct, ModifiedProduct, PatchProduct
 
 from .fake_data import fake_products
 
@@ -78,6 +78,18 @@ def modified_product(item: ModifiedProduct, product_id: int = Path(...,
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Producto no encontrado")
 
 
+@router.patch("/products/{product_id}", response_model=ProductOut)
+def patch_product(item: PatchProduct, product_id: int = Path(...,ge=1,)):
+    for product in fake_products:
+        if product["id"] == product_id:
+            changes = item.model_dump(exclude_unset=True)
+            if "price" in changes:
+                changes["price"] = float(changes["price"])
+            product.update(changes)
+            return product
+    
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Producto no encontrado")
+
 @router.delete("/products/{product_id}", status_code=status.HTTP_200_OK)
 def delete_product(product_id: int = Path(...,
                                           ge=1,
@@ -91,3 +103,5 @@ def delete_product(product_id: int = Path(...,
                     "product": product}
 
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Producto no encontrado")
+
+

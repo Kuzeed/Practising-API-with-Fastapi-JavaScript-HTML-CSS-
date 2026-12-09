@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -25,6 +25,14 @@ class ModifiedProduct(Base):
     description: str = Field(..., min_length=10, max_length=300, examples=["Mouse gamer RGB con 8000 DPI"])
     price: Decimal = Field(..., gt=0, le=999999.99, max_digits=8, decimal_places=2, examples=[29.90])
     category: Category = Field(..., examples=["Accesorios"])
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+class PatchProduct(Base):
+    name: Optional[str] = Field(None, min_length=3, max_length=100)
+    description: Optional[str] = Field(None, min_length=10, max_length=300)
+    price: Optional[Decimal] = Field(None, gt=0, le=999999.99, max_digits=8, decimal_places=2)
+    category: Optional[Category] = None
 
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
